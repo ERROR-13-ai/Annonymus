@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚠ Colapso del Sistema</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Courier New', monospace;
+      background-color: #000;
+      color: #0f0;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      color: #00ff00;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2rem;
+      cursor: pointer;
+      z-index: 9999;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      background: #00ff00;
+      margin-left: 5px;
+      animation: cursorBlink 1s infinite;
+    }
+
+    @keyframes cursorBlink {
+      0%, 50% { opacity: 1; }
+      50.1%, 100% { opacity: 0; }
+    }
+
+    #terminal {
+      white-space: pre-wrap;
+      padding: 20px;
+      font-size: 1.2rem;
+      max-width: 800px;
+      margin: auto;
+      z-index: 10;
+      position: relative;
+    }
+
+    #alert {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      animation: glitchShake 0.15s infinite;
+      z-index: 10;
+      position: relative;
+    }
+
+    .glitch {
+      font-size: 3rem;
+      color: #f00;
+      animation: glitchText 0.3s infinite;
+    }
+
+    #countdown {
+      font-size: 2rem;
+      margin-top: 1rem;
+      font-weight: bold;
+      animation: glitchText 0.3s infinite;
+    }
+
+    @keyframes glitchText {
+      0% { text-shadow: 2px 0 red, -2px 0 cyan; }
+      50% { text-shadow: -2px 0 red, 2px 0 cyan; }
+      100% { text-shadow: 2px 0 red, -2px 0 cyan; }
+    }
+
+    @keyframes glitchShake {
+      0% { transform: translate(1px, 1px); }
+      50% { transform: translate(-2px, 2px); }
+      100% { transform: translate(1px, -2px); }
+    }
+
+    .fragmented {
+      animation: fragment 0.5s forwards;
+    }
+
+    @keyframes fragment {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.5) rotate(10deg); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+
+  <div id="overlay">🕶️ Clic para continuar <span class="cursor"></span></div>
+
+  <div id="terminal"><span id="terminal-text"></span></div>
+
+  <div id="alert">
+    <div class="glitch">⚠️ SISTEMA EN RIESGO: HR13 ⚠️</div>
+    <div id="countdown">Preparando colapso...</div>
+  </div>
+
+  <audio id="startSound" src="https://www.soundjay.com/button/beep-07.wav"></audio>
+  <audio id="collapseSound" src="https://www.soundjay.com/button/beep-10.wav"></audio>
+
+  <script>
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const letters = "01HR13".split("");
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0f0";
+      ctx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(drawMatrix, 50);
+
+    const overlay = document.getElementById("overlay");
+    const terminalTextEl = document.getElementById("terminal-text");
+    const terminalEl = document.getElementById("terminal");
+    const alertEl = document.getElementById("alert");
+    const countdownEl = document.getElementById("countdown");
+    const startSound = document.getElementById("startSound");
+    const collapseSound = document.getElementById("collapseSound");
+
+    const terminalLines = [
+      "Conectando al servidor...",
+      "Autenticando usuario...",
+      "Acceso concedido.",
+      "Analizando sistema...",
+      "Detectando vulnerabilidades...",
+      "Vulnerabilidades encontradas: 13",
+      "Iniciando ataque...",
+      "Descargando datos confidenciales...",
+      "¡ERROR! Sistema colapsando...",
+      "¡¡¡INICIANDO ATAQUE!!!",
+      "NO intentes reiniciar el sistema...",
+      "HR13 ha tomado el control..."
+    ];
+
+    let lineIndex = 0;
+    let charIndex = 0;
+
+    overlay.addEventListener("click", () => {
+      overlay.style.display = "none";
+      startSound.play();
+      typeNextChar();
+    }, { once: true });
+
+    function typeNextChar() {
+      if (lineIndex < terminalLines.length) {
+        if (charIndex < terminalLines[lineIndex].length) {
+          terminalTextEl.textContent += terminalLines[lineIndex][charIndex];
+          charIndex++;
+          setTimeout(typeNextChar, 40);
+        } else {
+          terminalTextEl.textContent += "\n";
+          lineIndex++;
+          charIndex = 0;
+          setTimeout(typeNextChar, 300);
+        }
+      } else {
+        setTimeout(showAlert, 1500);
+      }
+    }
+
+    function showAlert() {
+      terminalEl.classList.add("fragmented");
+      setTimeout(() => {
+        terminalEl.style.display = "none";
+        alertEl.style.display = "flex";
+        collapseSound.play();
+        navigator.vibrate?.([500, 200, 500]);
+        startCountdown(13);
+      }, 500);
+    }
+
+    function startCountdown(seconds) {
+      let count = seconds;
+      countdownEl.textContent = `Colapso en: ${count}`;
+      const interval = setInterval(() => {
+        count--;
+        countdownEl.textContent = `Colapso en: ${count}`;
+        if (count <= 0) {
+          clearInterval(interval);
+          countdownEl.textContent = "💥 ¡Sistema destruido!";
+          document.body.style.background = "black";
+          document.body.style.color = "red";
+          ctx.fillStyle = "rgba(255, 0, 0, 0.2)";
+          setInterval(drawMatrix, 30); // Intensifica Matrix
+
+          const msg = document.createElement("div");
+          msg.innerHTML = `
+            <div style="position:fixed;bottom:10px;left:10px;font-size:0.8rem;color:#ff0000;font-family:monospace;">
+              Esto fue una broma... ¿o no?<br>Que tengas un buen día ☀️
+            </div>`;
+          document.body.appendChild(msg);
+
+          setTimeout(() => {
+            window.location.href = "https://hr13hacked.com/404";
+          }, 4000);
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
